@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PathAI — Syllabus Gap Diagnostic & Adaptive Learning Path</title>
+  <meta name="description" content="Convert static course syllabi into dynamic concept dependency roadmaps (DAGs) and diagnose prerequisite gaps with PathAI.">
+  
+  <!-- Google Fonts: Inter & Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <!-- Left: Logo & Subtitle -->
+      <div class="brand-section">
+        <div class="logo-box" title="PathAI Engine">
+          <i data-lucide="network"></i>
+        </div>
+        <div class="brand-text-container">
+          <div class="brand-row">
+            <span class="brand-title">PathAI</span>
+            <span class="badge-cyan">ADAPTIVE ENGINE</span>
+          </div>
+          <span class="brand-subtitle">Syllabus Gap Diagnostic & Adaptive Learning Path</span>
+        </div>
+      </div>
+
+      <!-- Center: Nav Tabs -->
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" id="tab-dashboard" onclick="switchNavTab('dashboard')">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-tab" id="tab-roadmap" onclick="openRoadmapModal()">
+          <i data-lucide="map-pin"></i>
+          <span>Roadmap</span>
+        </button>
+        <button class="nav-tab" id="tab-quiz" onclick="openQuizModal()">
+          <i data-lucide="help-circle"></i>
+          <span>Diagnostic Quiz</span>
+        </button>
+      </nav>
+
+      <!-- Right: Presets & Settings -->
+      <div class="nav-controls">
+        <span class="preset-label">Preset:</span>
+        <div class="preset-pills">
+          <button class="preset-btn cyan-outline" onclick="loadPreset('dsa')">DSA</button>
+          <button class="preset-btn outline" onclick="loadPreset('compiler')">Compiler</button>
+          <button class="preset-btn purple-outline" onclick="loadPreset('ml')">ML Architecture</button>
+        </div>
+        <button class="icon-btn" id="settings-btn" title="Engine Settings" onclick="openSettingsModal()">
+          <i data-lucide="settings"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-pill">
+        <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i>
+        <span>AI-Powered Adaptive Learning Engine</span>
+      </div>
+      
+      <h1 class="hero-headline">
+        <span class="text-white">Convert Static Syllabi into</span>
+        <span class="text-gradient">Dynamic Dependency Roadmaps</span>
+      </h1>
+      
+      <p class="hero-subtext">
+        Upload any course syllabus PDF. PathAI builds a Directed Acyclic Graph (DAG) of concepts, detects foundational prerequisite learning gaps via targeted diagnostic quizzes, and builds your custom remediation path.
+      </p>
+    </section>
+
+    <!-- Two-Column Main Section -->
+    <section class="dashboard-grid">
+      
+      <!-- Left Card: Parse New Syllabus -->
+      <div class="glass-card" id="parse-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span>📤</span> Parse New Syllabus
+          </h2>
+          <div class="segmented-control">
+            <button class="segmented-btn active" id="btn-pdf-mode" onclick="toggleInputMode('pdf')">PDF Upload</button>
+            <button class="segmented-btn" id="btn-text-mode" onclick="toggleInputMode('text')">Raw Text</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="syllabus-title">SYLLABUS TITLE (OPTIONAL)</label>
+          <input type="text" id="syllabus-title" class="form-input" placeholder="e.g. Operating Systems & Kernel Design">
+        </div>
+
+        <!-- PDF Mode Dropzone -->
+        <div id="pdf-upload-container">
+          <div class="dropzone" id="dropzone" onclick="triggerFileInput()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+            <input type="file" id="file-input" accept=".pdf,.doc,.docx,.txt" style="display: none;" onchange="handleFileSelected(event)">
+            <div class="dropzone-icon">
+              <i data-lucide="file-text"></i>
+            </div>
+            <p class="dropzone-text">
+              Drop course syllabus PDF here, or <span class="link-cyan">browse</span>
+            </p>
+            <p class="dropzone-helper">Supports PDF files up to 15MB</p>
+            <div id="file-badge" class="file-selected-badge" style="display: none;">
+              <i data-lucide="check-circle" style="width: 14px; height: 14px;"></i>
+              <span id="file-name-text">filename.pdf</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Raw Text Mode Input -->
+        <div id="raw-text-container" style="display: none;" class="form-group">
+          <textarea id="raw-syllabus-text" class="form-input form-textarea" placeholder="Paste full syllabus text, course outline, or module list here..."></textarea>
+        </div>
+
+        <button class="btn-primary-gradient" id="btn-generate" onclick="generateRoadmapFromInput()">
+          <span>Generate Adaptive Roadmap</span>
+          <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+        </button>
+      </div>
+
+      <!-- Right Card: 1-Click Sample Syllabi -->
+      <div class="glass-card" id="samples-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span>🗂️</span> 1-Click Sample Syllabi
+          </h2>
+        </div>
+
+        <p class="card-subtitle">Explore pre-built concept dependency roadmaps instantly:</p>
+
+        <div class="sample-list">
+          <!-- Sample 1: DSA -->
+          <div class="sample-item" onclick="loadPreset('dsa')">
+            <div class="sample-info">
+              <span class="pill-tag cyan">CS CORE</span>
+              <h3 class="sample-title">Data Structures & Algorithms</h3>
+              <p class="sample-desc">Memory allocation, arrays, linked lists, stacks/queues, BSTs, and dynamic programming dependencies.</p>
+            </div>
+            <div class="sample-action" title="Load Roadmap">
+              <i data-lucide="chevron-right"></i>
+            </div>
+          </div>
+
+          <!-- Sample 2: Compiler Design -->
+          <div class="sample-item" onclick="loadPreset('compiler')">
+            <div class="sample-info">
+              <span class="pill-tag purple">SYSTEMS</span>
+              <h3 class="sample-title">Compiler Design & Program Analysis</h3>
+              <p class="sample-desc">Lexing, symbol table hash maps, context-free parsing, type checking, and IR code generation.</p>
+            </div>
+            <div class="sample-action" title="Load Roadmap">
+              <i data-lucide="chevron-right"></i>
+            </div>
+          </div>
+
+          <!-- Sample 3: ML Architecture -->
+          <div class="sample-item" onclick="loadPreset('ml')">
+            <div class="sample-info">
+              <span class="pill-tag violet">AI & MATH</span>
+              <h3 class="sample-title">Machine Learning & Neural Architectures</h3>
+              <p class="sample-desc">Linear algebra, gradient descent, backpropagation, CNNs/RNNs, and transformer self-attention.</p>
+            </div>
+            <div class="sample-action" title="Load Roadmap">
+              <i data-lucide="chevron-right"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Bottom Section: Parsed Syllabi Library -->
+    <section class="library-section">
+      <div class="glass-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span>📖</span> Your Parsed Syllabi Library
+          </h2>
+          <span id="library-count-badge" class="badge-cyan" style="display: none;">0 LOADED</span>
+        </div>
+
+        <div id="library-empty-state" class="empty-state">
+          <div class="empty-state-icon">
+            <i data-lucide="book-open"></i>
+          </div>
+          <p>No syllabi loaded yet. Upload a syllabus PDF above or select one of the 1-click samples!</p>
+        </div>
+
+        <div id="library-grid" class="library-grid" style="display: none;">
+          <!-- Dynamically inserted cards -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Interactive DAG / Roadmap Modal -->
+  <div class="modal-overlay" id="roadmap-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i data-lucide="git-fork" style="color: var(--cyan-primary);"></i>
+          <span id="modal-roadmap-title">Concept Dependency DAG</span>
+        </div>
+        <button class="modal-close" onclick="closeRoadmapModal()">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <div style="font-size: 0.85rem; color: var(--text-muted);">
+            Click any concept node to inspect prerequisites or launch diagnostic remediation quiz.
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button class="btn-secondary" onclick="openQuizModal()">
+              <i data-lucide="help-circle" style="width: 14px; height: 14px;"></i>
+              <span>Take Diagnostic Quiz</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Visual DAG Canvas -->
+        <div class="dag-container">
+          <svg class="dag-svg" id="dag-svg-canvas">
+            <defs>
+              <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                <polygon points="0 0, 10 3.5, 0 7" fill="#22d3ee" />
+              </marker>
+            </defs>
+            <!-- SVG content dynamically rendered by app.js -->
+          </svg>
+        </div>
+
+        <div id="node-detail-box" style="margin-top: 16px; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; display: none;">
+          <h4 id="detail-node-name" style="font-size: 1.05rem; color: var(--text-white); font-weight: 700; margin-bottom: 4px;">Node Title</h4>
+          <p id="detail-node-desc" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Description text...</p>
+          <div style="display: flex; gap: 16px; font-size: 0.8rem;">
+            <div><strong style="color: var(--cyan-primary);">Prerequisites:</strong> <span id="detail-node-prereqs">None</span></div>
+            <div><strong style="color: #a78bfa;">Estimated Depth:</strong> <span id="detail-node-depth">Level 1</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagnostic Quiz Modal -->
+  <div class="modal-overlay" id="quiz-modal">
+    <div class="modal-card" style="max-width: 650px;">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i data-lucide="help-circle" style="color: var(--cyan-primary);"></i>
+          <span id="quiz-title">Prerequisite Gap Diagnostic</span>
+        </div>
+        <button class="modal-close" onclick="closeQuizModal()">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="quiz-question-container">
+          <span class="badge-cyan" id="quiz-concept-badge">CONCEPT DIAGNOSTIC</span>
+          <h3 id="quiz-question-text" style="font-size: 1.15rem; color: var(--text-white); margin: 12px 0 6px 0;">Loading Question...</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Select the correct answer to verify your prerequisite mastery:</p>
+          
+          <div class="quiz-options" id="quiz-options-list">
+            <!-- Dynamic option buttons -->
+          </div>
+
+          <div id="quiz-feedback" style="display: none; padding: 12px; border-radius: var(--radius-md); font-size: 0.875rem; margin-top: 12px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-card" style="max-width: 500px;">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i data-lucide="settings" style="color: var(--cyan-primary);"></i>
+          <span>PathAI Engine Settings</span>
+        </div>
+        <button class="modal-close" onclick="closeSettingsModal()">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">DAG Generation Engine</label>
+          <select class="form-input" style="background: rgba(0,0,0,0.5);">
+            <option>PathAI Adaptive DAG v2.4 (Default)</option>
+            <option>Deep Concept Extraction Model (Pro)</option>
+            <option>Strict Prerequisite Solver (Strict DAG)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gap Diagnostics Sensitivity</label>
+          <input type="range" min="1" max="5" value="3" style="width: 100%; accent-color: var(--cyan-primary);">
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+            <span>Forgiving</span>
+            <span>Balanced</span>
+            <span>Strict Prereq</span>
+          </div>
+        </div>
+        <button class="btn-primary-gradient" onclick="closeSettingsModal()" style="margin-top: 16px;">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
